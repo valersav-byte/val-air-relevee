@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAL'AIR CONDITIONNÉ — Relevé Technique & Chiffrage Climatisation</title>
+    <style>
+        :root {
+            --bg-dark: #141619;
+            --bg-card: #1e2126;
+            --cyan: #00A8E8;
+            --yellow: #F7B500;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --bg-page: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); line-height: 1.5; }
+        
+        /* Header VAL'AIR */
+        .app-header {
+            background: linear-gradient(135deg, #111315 0%, #1c2026 100%);
+            color: var(--white);
+            padding: 1.25rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid var(--cyan);
+        }
+        .header-stripe-yellow {
+            position: absolute; right: -40px; top: 0; width: 280px; height: 100%;
+            background: var(--yellow); transform: skewX(-28deg); opacity: 0.9; pointer-events: none;
+        }
+        .header-stripe-cyan {
+            position: absolute; right: 20px; top: 0; width: 220px; height: 100%;
+            background: var(--cyan); transform: skewX(-28deg); opacity: 0.95; pointer-events: none;
+        }
+        .header-content {
+            position: relative; z-index: 2; max-width: 1100px; margin: 0 auto;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+        .brand-box { display: flex; align-items: center; gap: 1rem; }
+        .brand-contact { text-align: right; font-size: 0.85rem; background: rgba(17,19,21,0.85); padding: 0.5rem 0.9rem; border-radius: 8px; border-left: 3px solid var(--yellow); }
+        .brand-contact strong { color: var(--yellow); font-size: 1rem; display: block; }
+
+        /* Navigation & Dossiers */
+        .top-bar {
+            max-width: 1100px; margin: 1rem auto 0; padding: 0 1rem;
+            display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;
+        }
+        .dossier-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        select, input, textarea {
+            padding: 0.55rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
+            font-size: 0.95rem; background: var(--white); color: var(--text-main);
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,168,232,0.15); }
+        
+        .btn {
+            padding: 0.55rem 1rem; border: none; border-radius: 6px; font-weight: 600;
+            cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem;
+            transition: all 0.15s ease;
+        }
+        .btn-primary { background: var(--cyan); color: var(--white); }
+        .btn-primary:hover { background: #008ec4; }
+        .btn-yellow { background: var(--yellow); color: #111315; }
+        .btn-yellow:hover { background: #e0a400; }
+        .btn-dark { background: var(--bg-dark); color: var(--white); }
+        .btn-outline { background: var(--white); border: 1px solid #d1d5db; color: var(--text-main); }
+        .btn-outline:hover { background: #f9fafb; }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn-danger:hover { background: #fecaca; }
+
+        /* Tabs */
+        .tabs {
+            max-width: 1100px; margin: 1rem auto; padding: 0 1rem;
+            display: flex; gap: 0.5rem; border-bottom: 2px solid #e5e7eb; overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.25rem; background: transparent; border: none; font-weight: 600;
+            color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+        }
+        .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+        /* Container & Cards */
+        .container { max-width: 1100px; margin: 0 auto 3rem; padding: 0 1rem; }
+        .card {
+            background: var(--white); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--cyan);
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+        }
+        .card-title { font-size: 1.15rem; font-weight: 700; color: var(--bg-dark); display: flex; align-items: center; gap: 0.5rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; color: #374151; }
+
+        .badge {
+            display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .badge-cyan { background: #e0f2fe; color: #0369a1; }
+        .badge-yellow { background: #fef3c7; color: #92400e; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+
+        .unit-box {
+            border: 1px solid #d1d5db; border-radius: 8px; padding: 1.1rem;
+            margin-bottom: 1rem; background: #fafafa; position: relative;
+        }
+        .calc-banner {
+            background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px;
+            padding: 0.65rem 1rem; margin-top: 0.75rem; display: flex; flex-wrap: wrap;
+            gap: 1rem; justify-content: space-between; align-items: center; font-size: 0.9rem;
+        }
+        .photo-preview-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+        .photo-thumb { position: relative; width: 110px; height: 110px; border-radius: 6px; overflow: hidden; border: 1px solid #d1d5db; }
+        .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-thumb button {
+            position: absolute; top: 3px; right: 3px; background: rgba(239,68,68,0.9); color: white;
+            border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px;
+        }
+
+        .checklist-item {
+            display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0;
+            border-bottom: 1px dashed #e5e7eb;
+        }
+        .checklist-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--cyan); }
+
+        /* Signature Pad */
+        .sig-wrapper { border: 2px dashed #9ca3af; border-radius: 8px; background: #fff; touch-action: none; }
+        canvas#sigCanvas { width: 100%; height: 160px; display: block; cursor: crosshair; }
+
+        /* Print / Report Views */
+        .report-sheet { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .report-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        .report-table th, .report-table td { border: 1px solid #d1d5db; padding: 0.6rem 0.75rem; text-align: left; }
+        .report-table th { background: #141619; color: white; }
+        .report-table tr:nth-child(even) { background: #f9fafb; }
+
+        .hidden { display: none !important; }
+
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .report-sheet { box-shadow: none; padding: 0; }
+            .app-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="header-stripe-yellow"></div>
+    <div class="header-stripe-cyan"></div>
+    <div class="header-content">
+        <div class="brand-box">
+            <!-- Logo vectoriel fidèle VAL'AIR CONDITIONNÉ -->
+            <svg width="210" height="58" viewBox="0 0 320 90" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 18 L34 62 L56 18 L45 18 L34 42 L23 18 Z" fill="#FFFFFF"/>
+                <path d="M62 62 L84 18 L94 18 L116 62 L104 62 L99 51 L79 51 L74 62 Z M83 42 L95 42 L89 29 Z" fill="#FFFFFF"/>
+                <path d="M124 18 L135 18 L135 52 L160 52 L160 62 L124 62 Z" fill="#FFFFFF"/>
+                <polygon points="168,18 179,18 172,34 163,34" fill="#F7B500"/>
+                <path d="M180 62 L202 18 L212 18 L234 62 L222 62 L217 51 L197 51 L192 62 Z M201 42 L213 42 L207 29 Z" fill="#FFFFFF"/>
+                <rect x="242" y="18" width="11" height="44" fill="#FFFFFF"/>
+                <path d="M264 18 L294 18 C304 18 310 24 310 33 C310 40 305 45 298 47 L312 62 L299 62 L287 48 L275 48 L275 62 L264 62 Z M275 27 L275 39 L292 39 C297 39 299 37 299 33 C299 29 297 27 292 27 Z" fill="#FFFFFF"/>
+                <path d="M40 46 Q155 32 285 45 Q155 39 40 46 Z" fill="#00A8E8"/>
+                <text x="160" y="81" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="700" font-size="16" letter-spacing="6" text-anchor="middle">CONDITIONNÉ</text>
+            </svg>
+        </div>
+        <div class="brand-contact">
+            <span>INSTALLATION | DÉPANNAGE | MAINTENANCE</span>
+            <strong>06 35 36 79 76</strong>
+            <span>www.valair-conditionne.fr</span>
+        </div>
+    </div>
+</header>
+
+<div class="top-bar no-print">
+    <div class="dossier-controls">
+        <select id="dossierSelect" onchange="loadSelectedDossier()"></select>
+        <button class="btn btn-primary" onclick="createNewDossier()">+ Nouveau Relevé</button>
+        <button class="btn btn-outline" onclick="exportJSON()" title="Sauvegarder sur fichier">💾 Exporter JSON</button>
+        <label class="btn btn-outline" style="cursor:pointer;" title="Charger une sauvegarde">
+            📂 Importer <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+        </label>
+        <button class="btn btn-danger" onclick="deleteCurrentDossier()">🗑 Supprimer</button>
+    </div>
+    <span id="saveStatus" class="badge badge-green">✓ Enregistré automatiquement</span>
+</div>
+
+<nav class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('saisie', this)">1. Relevé Technique Terrain</button>
+    <button class="tab-btn" onclick="switchTab('client', this)">2. Version Client (Validation Devis)</button>
+    <button class="tab-btn" onclick="switchTab('commande', this)">3. Version Commande Matériel</button>
+</nav>
+
+<main class="container">
+    <!-- ONGLET 1 : SAISIE TERRAIN -->
+    <section id="tab-saisie">
+        <!-- Informations Client -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">👤 Informations Client & Chantier</h2>
+                <span id="tvaBadge" class="badge badge-cyan">TVA 10% (Logement > 2 ans)</span>
+            </div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Nom / Société du client *</label>
+                    <input type="text" id="clientNom" placeholder="Ex: M. Dupont Jean" oninput="updateField('clientNom', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="clientTel" placeholder="06 .. .. .. .." oninput="updateField('clientTel', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="clientEmail" placeholder="client@email.fr" oninput="updateField('clientEmail', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Adresse du chantier</label>
+                    <input type="text" id="clientAdresse" placeholder="Rue, Code postal, Ville" oninput="updateField('clientAdresse', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Date de visite</label>
+                    <input type="date" id="dateVisite" oninput="updateField('dateVisite', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Ancienneté du logement</label>
+                    <select id="anciennete" onchange="updateField('anciennete', this.value); updateTVA();">
+                        <option value="plus2ans">Achevé depuis + de 2 ans (TVA 10%)</option>
+                        <option value="moins2ans">Neuf / - de 2 ans (TVA 20%)</option>
+                        <option value="pro">Local Professionnel (TVA 20%)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unités Intérieures -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">❄️ Unités Intérieures & Dimensionnement Pièces</h2>
+                <button class="btn btn-primary" onclick="addIndoorUnit()">+ Ajouter une unité intérieure</button>
+            </div>
+            <div id="indoorUnitsList"></div>
+        </div>
+
+        <!-- Groupes Extérieurs -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🌀 Groupes Extérieurs</h2>
+                <button class="btn btn-yellow" onclick="addOutdoorUnit()">+ Ajouter un groupe extérieur</button>
+            </div>
+            <div id="outdoorUnitsList"></div>
+        </div>
+
+        <!-- TGBT & Conformités Électriques -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⚡ Tableau Électrique (TGBT) & Conformités</h2>
+            </div>
+            <div class="grid-3" style="margin-bottom:1rem;">
+                <div class="form-group">
+                    <label>Emplacement du TGBT</label>
+                    <input type="text" id="tgbtEmplacement" placeholder="Ex: Entrée, Garage, Cellier" oninput="updateField('tgbtEmplacement', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Type de réseau</label>
+                    <select id="tgbtReseau" onchange="updateField('tgbtReseau', this.value)">
+                        <option value="Monophasé 230V">Monophasé 230V</option>
+                        <option value="Triphasé 400V">Triphasé 400V</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Calibre disjoncteur à prévoir</label>
+                    <select id="tgbtDisjoncteur" onchange="updateField('tgbtDisjoncteur', this.value)">
+                        <option value="16A Courbe C">16A Courbe C (3x2.5 mm²)</option>
+                        <option value="20A Courbe C">20A Courbe C (3x2.5 mm²)</option>
+                        <option value="25A Courbe C">25A Courbe C (3x4 ou 3x6 mm²)</option>
+                        <option value="32A Courbe C">32A Courbe C (3x6 mm²)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Longueur câble alim. estimée (m)</label>
+                    <input type="number" id="tgbtLongueurCable" min="0" value="10" oninput="updateField('tgbtLongueurCable', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Emplacements libres sur rail DIN</label>
+                    <select id="tgbtPlace" onchange="updateField('tgbtPlace', this.value)">
+                        <option value="Oui - place suffisante">Oui - place suffisante</option>
+                        <option value="Non - prévoir coffret divisionnaire">Non - prévoir coffret divisionnaire</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Différentiel 30mA disponible</label>
+                    <select id="tgbtDiff" onchange="updateField('tgbtDiff', this.value)">
+                        <option value="Oui - existant conforme">Oui - existant conforme</option>
+                        <option value="Non - à ajouter">Non - à ajouter</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin: 1rem 0;">
+                <strong style="font-size:0.95rem;">Checklist Conformités NF C 15-100 & Chantier :</strong>
+                <div class="checklist-item">
+                    <input type="checkbox" id="confTerre" onchange="updateField('confTerre', this.checked)">
+                    <label for="confTerre">Présence et continuité de la prise de terre vérifiées</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="confSection" onchange="updateField('confSection', this.checked)">
+                    <label for="confSection">Section d'arrivée générale suffisante pour l'ajout de la PAC/Clim</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="confCopro" onchange="updateField('confCopro', this.checked)">
+                    <label for="confCopro">Autorisation copropriété / mairie vérifiée (si façade ou balcon)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="confAmiante" onchange="updateField('confAmiante', this.checked)">
+                    <label for="confAmiante">Absence de risque amiante / plomb sur les zones de percement</label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top:1rem;">
+                <label>📸 Photos du TGBT (ouvert et fermé)</label>
+                <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotoUpload(event, 'tgbtPhotos')">
+                <div id="tgbtPhotosPreview" class="photo-preview-grid"></div>
+            </div>
+
+            <div class="form-group" style="margin-top:1rem;">
+                <label>Observations techniques complémentaires</label>
+                <textarea id="notesTechniques" rows="3" placeholder="Accès, stationnement, particularités passage goulottes..." oninput="updateField('notesTechniques', this.value)"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <!-- ONGLET 2 : VERSION CLIENT -->
+    <section id="tab-client" class="hidden">
+        <div class="no-print" style="margin-bottom:1rem; display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button class="btn btn-primary" onclick="window.print()">🖨 Imprimer / Enregistrer PDF Client</button>
+        </div>
+        <div class="report-sheet" id="clientReportContent"></div>
+    </section>
+
+    <!-- ONGLET 3 : VERSION COMMANDE MATÉRIEL -->
+    <section id="tab-commande" class="hidden">
+        <div class="no-print" style="margin-bottom:1rem; display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button class="btn btn-outline" onclick="copyOrderToClipboard()">📋 Copier la liste pour grossiste</button>
+            <button class="btn btn-yellow" onclick="window.print()">🖨 Imprimer / PDF Commande</button>
+        </div>
+        <div class="report-sheet" id="orderReportContent"></div>
+    </section>
+</main>
+
+<script>
+    const STORAGE_KEY = 'valair_clim_dossiers_v1';
+    let dossiers = [];
+    let currentId = null;
+
+    function defaultDossier() {
+        return {
+            id: 'dos_' + Date.now(),
+            clientNom: '',
+            clientTel: '',
+            clientEmail: '',
+            clientAdresse: '',
+            dateVisite: new Date().toISOString().split('T')[0],
+            anciennete: 'plus2ans',
+            indoorUnits: [
+                {
+                    id: 'iu_' + Date.now(),
+                    piece: 'Séjour / Salon',
+                    longueur: 6,
+                    largeur: 5,
+                    hauteur: 2.5,
+                    isolation: 'Bonne (RT2012 / Rénové)',
+                    exposition: 'Sud / Ouest',
+                    typeUnite: 'Murale',
+                    puissanceChoisie: '3.5 kW (12000 BTU)',
+                    diametreFrigo: '1/4 - 3/8',
+                    longueurLiaison: 7,
+                    condensats: 'Gravitaire extérieur',
+                    traverseeMur: 'Parpaing / Brique (< 35 cm)',
+                    notes: '',
+                    photos: []
+                }
+            ],
+            outdoorUnits: [
+                {
+                    id: 'ou_' + Date.now(),
+                    config: 'Monosplit',
+                    emplacement: 'Façade arrière RDC',
+                    support: 'Équerres murales + silentblocs',
+                    hauteurPose: 'Sol / < 2m (Échelle)',
+                    distanceVoisin: 'Conforme (> 3m)',
+                    notes: '',
+                    photos: []
+                }
+            ],
+            tgbtEmplacement: 'Entrée / Garage',
+            tgbtReseau: 'Monophasé 230V',
+            tgbtDisjoncteur: '16A Courbe C',
+            tgbtLongueurCable: 10,
+            tgbtPlace: 'Oui - place suffisante',
+            tgbtDiff: 'Oui - existant conforme',
+            confTerre: true,
+            confSection: true,
+            confCopro: false,
+            confAmiante: true,
+            tgbtPhotos: [],
+            notesTechniques: '',
+            signatureData: null
+        };
+    }
+
+    function init() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try { dossiers = JSON.parse(saved); } catch (e) { dossiers = []; }
+        }
+        if (!dossiers.length) {
+            const d = defaultDossier();
+            dossiers.push(d);
+        }
+        currentId = dossiers[0].id;
+        saveAll();
+        refreshDossierSelect();
+        renderForm();
+    }
+
+    function getCurrent() {
+        return dossiers.find(d => d.id === currentId) || dossiers[0];
+    }
+
+    function saveAll() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dossiers));
+            const st = document.getElementById('saveStatus');
+            st.textContent = '✓ Enregistré (' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ')';
+        } catch (e) {
+            alert('Attention : espace de stockage local saturé (trop de photos haute résolution). Exportez le dossier en JSON.');
+        }
+    }
+
+    function refreshDossierSelect() {
+        const sel = document.getElementById('dossierSelect');
+        sel.innerHTML = '';
+        dossiers.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = (d.clientNom || 'Nouveau client') + ' (' + (d.dateVisite || '') + ')';
+            if (d.id === currentId) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    }
+
+    function createNewDossier() {
+        const d = defaultDossier();
+        dossiers.unshift(d);
+        currentId = d.id;
+        saveAll();
+        refreshDossierSelect();
+        renderForm();
+    }
+
+    function loadSelectedDossier() {
+        currentId = document.getElementById('dossierSelect').value;
+        renderForm();
+    }
+
+    function deleteCurrentDossier() {
+        if (dossiers.length <= 1) {
+            alert('Vous devez conserver au moins un relevé.');
+            return;
+        }
+        if (!confirm('Supprimer définitivement ce relevé technique ?')) return;
+        dossiers = dossiers.filter(d => d.id !== currentId);
+        currentId = dossiers[0].id;
+        saveAll();
+        refreshDossierSelect();
+        renderForm();
+    }
+
+    function updateField(key, val) {
+        const d = getCurrent();
+        d[key] = val;
+        saveAll();
+        if (key === 'clientNom' || key === 'dateVisite') refreshDossierSelect();
+    }
+
+    function updateTVA() {
+        const d = getCurrent();
+        const b = document.getElementById('tvaBadge');
+        if (d.anciennete === 'plus2ans') {
+            b.textContent = 'TVA 10% (Logement > 2 ans)';
+            b.className = 'badge badge-cyan';
+        } else {
+            b.textContent = 'TVA 20%';
+            b.className = 'badge badge-yellow';
+        }
+    }
+
+    function calcRecommendedPower(u) {
+        const surface = (parseFloat(u.longueur) || 0) * (parseFloat(u.largeur) || 0);
+        const volume = surface * (parseFloat(u.hauteur) || 2.5);
+        let coef = 40; // W/m3 standard
+        if (u.isolation.includes('Moyenne')) coef = 48;
+        if (u.isolation.includes('Faible')) coef = 58;
+        if (u.exposition.includes('Sud')) coef += 5;
+        const watts = volume * coef;
+        const kw = (watts / 1000).toFixed(2);
+        let reco = '2.0 kW (7000 BTU)';
+        if (watts > 2100 && watts <= 2700) reco = '2.5 kW (9000 BTU)';
+        else if (watts > 2700 && watts <= 3800) reco = '3.5 kW (12000 BTU)';
+        else if (watts > 3800 && watts <= 4600) reco = '4.2 kW (14000 BTU)';
+        else if (watts > 4600 && watts <= 5500) reco = '5.0 kW (18000 BTU)';
+        else if (watts > 5500) reco = '6.0 / 7.1 kW (24000 BTU)';
+        return { surface: surface.toFixed(1), volume: volume.toFixed(1), kw, reco };
+    }
+
+    function renderForm() {
+        const d = getCurrent();
+        document.getElementById('clientNom').value = d.clientNom || '';
+        document.getElementById('clientTel').value = d.clientTel || '';
+        document.getElementById('clientEmail').value = d.clientEmail || '';
+        document.getElementById('clientAdresse').value = d.clientAdresse || '';
+        document.getElementById('dateVisite').value = d.dateVisite || '';
+        document.getElementById('anciennete').value = d.anciennete || 'plus2ans';
+        updateTVA();
+
+        document.getElementById('tgbtEmplacement').value = d.tgbtEmplacement || '';
+        document.getElementById('tgbtReseau').value = d.tgbtReseau || 'Monophasé 230V';
+        document.getElementById('tgbtDisjoncteur').value = d.tgbtDisjoncteur || '16A Courbe C';
+        document.getElementById('tgbtLongueurCable').value = d.tgbtLongueurCable || 0;
+        document.getElementById('tgbtPlace').value = d.tgbtPlace || 'Oui - place suffisante';
+        document.getElementById('tgbtDiff').value = d.tgbtDiff || 'Oui - existant conforme';
+        document.getElementById('confTerre').checked = !!d.confTerre;
+        document.getElementById('confSection').checked = !!d.confSection;
+        document.getElementById('confCopro').checked = !!d.confCopro;
+        document.getElementById('confAmiante').checked = !!d.confAmiante;
+        document.getElementById('notesTechniques').value = d.notesTechniques || '';
+
+        renderIndoorUnits();
+        renderOutdoorUnits();
+        renderPhotos('tgbtPhotos', 'tgbtPhotosPreview');
+    }
+
+    function addIndoorUnit() {
+        const d = getCurrent();
+        d.indoorUnits.push({
+            id: 'iu_' + Date.now(),
+            piece: 'Chambre ' + (d.indoorUnits.length + 1),
+            longueur: 4, largeur: 3.5, hauteur: 2.5,
+            isolation: 'Bonne (RT2012 / Rénové)',
+            exposition: 'Est / Nord',
+            typeUnite: 'Murale',
+            puissanceChoisie: '2.5 kW (9000 BTU)',
+            diametreFrigo: '1/4 - 3/8',
+            longueurLiaison: 6,
+            condensats: 'Gravitaire extérieur',
+            traverseeMur: 'Parpaing / Brique (< 35 cm)',
+            notes: '',
+            photos: []
+        });
+        saveAll();
+        renderIndoorUnits();
+    }
+
+    function removeIndoorUnit(idx) {
+        const d = getCurrent();
+        if (d.indoorUnits.length <= 1) return alert('Au moins une unité intérieure est requise.');
+        d.indoorUnits.splice(idx, 1);
+        saveAll();
+        renderIndoorUnits();
+    }
+
+    function updateIndoor(idx, key, val) {
+        const d = getCurrent();
+        d.indoorUnits[idx][key] = val;
+        saveAll();
+        if (['longueur', 'largeur', 'hauteur', 'isolation', 'exposition'].includes(key)) {
+            renderIndoorUnits();
+        }
+    }
+
+    function renderIndoorUnits() {
+        const d = getCurrent();
+        const container = document.getElementById('indoorUnitsList');
+        container.innerHTML = '';
+        d.indoorUnits.forEach((u, idx) => {
+            const calc = calcRecommendedPower(u);
+            const div = document.createElement('div');
+            div.className = 'unit-box';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <strong>Unité Intérieure #${idx + 1} — ${u.piece || 'Pièce'}</strong>
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="removeIndoorUnit(${idx})">Retirer</button>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Nom de la pièce</label>
+                        <input type="text" value="${u.piece}" oninput="updateIndoor(${idx}, 'piece', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Longueur (m)</label>
+                        <input type="number" step="0.1" value="${u.longueur}" oninput="updateIndoor(${idx}, 'longueur', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Largeur (m)</label>
+                        <input type="number" step="0.1" value="${u.largeur}" oninput="updateIndoor(${idx}, 'largeur', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Hauteur sous plafond (m)</label>
+                        <input type="number" step="0.1" value="${u.hauteur}" oninput="updateIndoor(${idx}, 'hauteur', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Isolation</label>
+                        <select onchange="updateIndoor(${idx}, 'isolation', this.value)">
+                            <option ${u.isolation.includes('Bonne')?'selected':''}>Bonne (RT2012 / Rénové)</option>
+                            <option ${u.isolation.includes('Moyenne')?'selected':''}>Moyenne (Double vitrage)</option>
+                            <option ${u.isolation.includes('Faible')?'selected':''}>Faible / Combles</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Exposition / Vitrage</label>
+                        <select onchange="updateIndoor(${idx}, 'exposition', this.value)">
+                            <option ${u.exposition.includes('Est')?'selected':''}>Est / Nord</option>
+                            <option ${u.exposition.includes('Sud')?'selected':''}>Sud / Ouest</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="calc-banner">
+                    <span>📐 Surface : <strong>${calc.surface} m²</strong> | Volume : <strong>${calc.volume} m³</strong></span>
+                    <span>⚡ Besoin estimé : <strong>${calc.kw} kW</strong> → Préconisation : <span class="badge badge-cyan">${calc.reco}</span></span>
+                </div>
+                <div class="grid-3" style="margin-top:0.75rem;">
+                    <div class="form-group">
+                        <label>Type d'unité</label>
+                        <select onchange="updateIndoor(${idx}, 'typeUnite', this.value)">
+                            <option ${u.typeUnite==='Murale'?'selected':''}>Murale</option>
+                            <option ${u.typeUnite==='Console'?'selected':''}>Console</option>
+                            <option ${u.typeUnite==='Gainable'?'selected':''}>Gainable</option>
+                            <option ${u.typeUnite==='Cassette'?'selected':''}>Cassette</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Puissance retenue</label>
+                        <select onchange="updateIndoor(${idx}, 'puissanceChoisie', this.value)">
+                            <option ${u.puissanceChoisie.includes('2.0')?'selected':''}>2.0 kW (7000 BTU)</option>
+                            <option ${u.puissanceChoisie.includes('2.5')?'selected':''}>2.5 kW (9000 BTU)</option>
+                            <option ${u.puissanceChoisie.includes('3.5')?'selected':''}>3.5 kW (12000 BTU)</option>
+                            <option ${u.puissanceChoisie.includes('4.2')?'selected':''}>4.2 kW (14000 BTU)</option>
+                            <option ${u.puissanceChoisie.includes('5.0')?'selected':''}>5.0 kW (18000 BTU)</option>
+                            <option ${u.puissanceChoisie.includes('7.1')?'selected':''}>6.0 / 7.1 kW (24000 BTU)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Diamètre tubes frigo</label>
+                        <select onchange="updateIndoor(${idx}, 'diametreFrigo', this.value)">
+                            <option ${u.diametreFrigo==='1/4 - 3/8'?'selected':''}>1/4 - 3/8</option>
+                            <option ${u.diametreFrigo==='1/4 - 1/2'?'selected':''}>1/4 - 1/2</option>
+                            <option ${u.diametreFrigo==='1/4 - 5/8'?'selected':''}>1/4 - 5/8</option>
+                            <option ${u.diametreFrigo==='3/8 - 5/8'?'selected':''}>3/8 - 5/8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Longueur liaison estimée (m)</label>
+                        <input type="number" min="1" value="${u.longueurLiaison}" oninput="updateIndoor(${idx}, 'longueurLiaison', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Évacuation condensats</label>
+                        <select onchange="updateIndoor(${idx}, 'condensats', this.value)">
+                            <option ${u.condensats.includes('Gravitaire')?'selected':''}>Gravitaire extérieur</option>
+                            <option ${u.condensats.includes('Pompe')?'selected':''}>Pompe de relevage</option>
+                            <option ${u.condensats.includes('Siphon')?'selected':''}>Raccordement PVC intérieur + siphon</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Traversée de mur</label>
+                        <select onchange="updateIndoor(${idx}, 'traverseeMur', this.value)">
+                            <option ${u.traverseeMur.includes('Parpaing')?'selected':''}>Parpaing / Brique (< 35 cm)</option>
+                            <option ${u.traverseeMur.includes('Béton')?'selected':''}>Béton armé / Carottage</option>
+                            <option ${u.traverseeMur.includes('Pierre')?'selected':''}>Mur pierre épais (> 45 cm)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:0.75rem;">
+                    <label>📸 Photo emplacement unité intérieure</label>
+                    <input type="file" accept="image/*" capture="environment" multiple onchange="handleUnitPhoto(event, 'indoorUnits', ${idx})">
+                    <div id="iu_photos_${idx}" class="photo-preview-grid"></div>
+                </div>
+            `;
+            container.appendChild(div);
+            renderUnitPhotos('indoorUnits', idx, `iu_photos_${idx}`);
+        });
+    }
+
+    function addOutdoorUnit() {
+        const d = getCurrent();
+        d.outdoorUnits.push({
+            id: 'ou_' + Date.now(),
+            config: 'Multisplit Bi-split',
+            emplacement: 'Pignon / Terrasse',
+            support: 'Support sol caoutchouc (Big Foot)',
+            hauteurPose: 'Sol / < 2m (Échelle)',
+            distanceVoisin: 'Conforme (> 3m)',
+            notes: '',
+            photos: []
+        });
+        saveAll();
+        renderOutdoorUnits();
+    }
+
+    function removeOutdoorUnit(idx) {
+        const d = getCurrent();
+        if (d.outdoorUnits.length <= 1) return alert('Au moins un groupe extérieur est requis.');
+        d.outdoorUnits.splice(idx, 1);
+        saveAll();
+        renderOutdoorUnits();
+    }
+
+    function updateOutdoor(idx, key, val) {
+        const d = getCurrent();
+        d.outdoorUnits[idx][key] = val;
+        saveAll();
+    }
+
+    function renderOutdoorUnits() {
+        const d = getCurrent();
+        const container = document.getElementById('outdoorUnitsList');
+        container.innerHTML = '';
+        d.outdoorUnits.forEach((u, idx) => {
+            const div = document.createElement('div');
+            div.className = 'unit-box';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <strong>Groupe Extérieur #${idx + 1}</strong>
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="removeOutdoorUnit(${idx})">Retirer</button>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Configuration</label>
+                        <select onchange="updateOutdoor(${idx}, 'config', this.value)">
+                            <option ${u.config==='Monosplit'?'selected':''}>Monosplit</option>
+                            <option ${u.config==='Multisplit Bi-split'?'selected':''}>Multisplit Bi-split</option>
+                            <option ${u.config==='Multisplit Tri-split'?'selected':''}>Multisplit Tri-split</option>
+                            <option ${u.config==='Multisplit Quadri-split'?'selected':''}>Multisplit Quadri-split</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Emplacement prévu</label>
+                        <input type="text" value="${u.emplacement}" oninput="updateOutdoor(${idx}, 'emplacement', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Type de support</label>
+                        <select onchange="updateOutdoor(${idx}, 'support', this.value)">
+                            <option ${u.support.includes('Équerres')?'selected':''}>Équerres murales + silentblocs</option>
+                            <option ${u.support.includes('Big Foot')?'selected':''}>Support sol caoutchouc (Big Foot)</option>
+                            <option ${u.support.includes('Dalle')?'selected':''}>Dalle béton à créer + plots</option>
+                            <option ${u.support.includes('Toiture')?'selected':''}>Châssis toiture terrasse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hauteur / Moyen d'accès</label>
+                        <select onchange="updateOutdoor(${idx}, 'hauteurPose', this.value)">
+                            <option ${u.hauteurPose.includes('Sol')?'selected':''}>Sol / < 2m (Échelle)</option>
+                            <option ${u.hauteurPose.includes('Échafaudage')?'selected':''}>2m à 4m (Échafaudage)</option>
+                            <option ${u.hauteurPose.includes('Nacelle')?'selected':''}>Grande hauteur (Nacelle requise)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nuisance sonore / Voisinage</label>
+                        <select onchange="updateOutdoor(${idx}, 'distanceVoisin', this.value)">
+                            <option ${u.distanceVoisin.includes('Conforme')?'selected':''}>Conforme (> 3m)</option>
+                            <option ${u.distanceVoisin.includes('Proche')?'selected':''}>Proche limite propriété (Caisson acoustique)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Précisions (bac condensats, etc.)</label>
+                        <input type="text" value="${u.notes || ''}" placeholder="Ex: Bac récupérateur + cordon chauffant" oninput="updateOutdoor(${idx}, 'notes', this.value)">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:0.75rem;">
+                    <label>📸 Photo emplacement groupe extérieur</label>
+                    <input type="file" accept="image/*" capture="environment" multiple onchange="handleUnitPhoto(event, 'outdoorUnits', ${idx})">
+                    <div id="ou_photos_${idx}" class="photo-preview-grid"></div>
+                </div>
+            `;
+            container.appendChild(div);
+            renderUnitPhotos('outdoorUnits', idx, `ou_photos_${idx}`);
+        });
+    }
+
+    // Compression image pour localStorage léger
+    function compressImage(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 800;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                callback(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handlePhotoUpload(event, arrayKey) {
+        const files = Array.from(event.target.files);
+        const d = getCurrent();
+        files.forEach(file => {
+            compressImage(file, (dataUrl) => {
+                d[arrayKey].push(dataUrl);
+                saveAll();
+                renderPhotos(arrayKey, arrayKey + 'Preview');
+            });
+        });
+    }
+
+    function renderPhotos(arrayKey, containerId) {
+        const d = getCurrent();
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        box.innerHTML = '';
+        (d[arrayKey] || []).forEach((src, i) => {
+            const div = document.createElement('div');
+            div.className = 'photo-thumb';
+            div.innerHTML = `<img src="${src}"><button onclick="removePhoto('${arrayKey}', ${i}, '${containerId}')">×</button>`;
+            box.appendChild(div);
+        });
+    }
+
+    function removePhoto(arrayKey, idx, containerId) {
+        const d = getCurrent();
+        d[arrayKey].splice(idx, 1);
+        saveAll();
+        renderPhotos(arrayKey, containerId);
+    }
+
+    function handleUnitPhoto(event, listKey, unitIdx) {
+        const files = Array.from(event.target.files);
+        const d = getCurrent();
+        files.forEach(file => {
+            compressImage(file, (dataUrl) => {
+                d[listKey][unitIdx].photos.push(dataUrl);
+                saveAll();
+                const prefix = listKey === 'indoorUnits' ? 'iu_photos_' : 'ou_photos_';
+                renderUnitPhotos(listKey, unitIdx, prefix + unitIdx);
+            });
+        });
+    }
+
+    function renderUnitPhotos(listKey, unitIdx, containerId) {
+        const d = getCurrent();
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        box.innerHTML = '';
+        (d[listKey][unitIdx].photos || []).forEach((src, pIdx) => {
+            const div = document.createElement('div');
+            div.className = 'photo-thumb';
+            div.innerHTML = `<img src="${src}"><button onclick="removeUnitPhoto('${listKey}', ${unitIdx}, ${pIdx}, '${containerId}')">×</button>`;
+            box.appendChild(div);
+        });
+    }
+
+    function removeUnitPhoto(listKey, unitIdx, pIdx, containerId) {
+        const d = getCurrent();
+        d[listKey][unitIdx].photos.splice(pIdx, 1);
+        saveAll();
+        renderUnitPhotos(listKey, unitIdx, containerId);
+    }
+
+    // Navigation onglets
+    function switchTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-saisie').classList.add('hidden');
+        document.getElementById('tab-client').classList.add('hidden');
+        document.getElementById('tab-commande').classList.add('hidden');
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+
+        if (tab === 'client') renderClientReport();
+        if (tab === 'commande') renderOrderReport();
+    }
+
+    // Rapport Client
+    function renderClientReport() {
+        const d = getCurrent();
+        const tva = d.anciennete === 'plus2ans' ? '10%' : '20%';
+        let iuRows = d.indoorUnits.map((u, i) => {
+            const c = calcRecommendedPower(u);
+            return `<tr>
+                <td><strong>UI #${i+1} — ${u.piece}</strong></td>
+                <td>${c.surface} m² (${c.volume} m³)</td>
+                <td>${u.typeUnite} — ${u.puissanceChoisie}</td>
+                <td>${u.condensats}</td>
+            </tr>`;
+        }).join('');
+
+        let ouRows = d.outdoorUnits.map((u, i) => `<tr>
+            <td><strong>GE #${i+1} — ${u.config}</strong></td>
+            <td>${u.emplacement}</td>
+            <td>${u.support}</td>
+            <td>${u.hauteurPose}</td>
+        </tr>`).join('');
+
+        document.getElementById('clientReportContent').innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #00A8E8; padding-bottom:1rem; margin-bottom:1.5rem;">
+                <div>
+                    <h2 style="color:#141619;">FICHE DE VALIDATION TECHNIQUE AVANT DEVIS</h2>
+                    <p style="color:#6b7280;">VAL'AIR CONDITIONNÉ — Installation, Dépannage & Maintenance</p>
+                </div>
+                <div style="text-align:right; font-size:0.9rem;">
+                    <strong>Date :</strong> ${d.dateVisite}<br>
+                    <strong>TVA applicable :</strong> ${tva}
+                </div>
+            </div>
+
+            <div style="background:#f9fafb; padding:1rem; border-radius:6px; margin-bottom:1.5rem; border-left:4px solid #F7B500;">
+                <strong>Client :</strong> ${d.clientNom || 'Non renseigné'} | <strong>Tél :</strong> ${d.clientTel || '-'}<br>
+                <strong>Adresse chantier :</strong> ${d.clientAdresse || 'Non renseignée'}
+            </div>
+
+            <h3>1. Unités Intérieures & Emplacements Validés</h3>
+            <table class="report-table">
+                <thead><tr><th>Pièce</th><th>Dimensions</th><th>Équipement préconisé</th><th>Évacuation condensats</th></tr></thead>
+                <tbody>${iuRows}</tbody>
+            </table>
+
+            <h3>2. Groupes Extérieurs</h3>
+            <table class="report-table">
+                <thead><tr><th>Configuration</th><th>Emplacement validé</th><th>Fixation / Support</th><th>Accès</th></tr></thead>
+                <tbody>${ouRows}</tbody>
+            </table>
+
+            <h3>3. Alimentation Électrique & Prérequis</h3>
+            <p style="margin:0.5rem 0 1.5rem; font-size:0.95rem;">
+                Raccordement depuis le tableau électrique (<strong>${d.tgbtEmplacement}</strong>) en <strong>${d.tgbtReseau}</strong> avec protection dédiée <strong>${d.tgbtDisjoncteur}</strong>.
+                ${d.notesTechniques ? '<br><em>Remarques : ' + d.notesTechniques + '</em>' : ''}
+            </p>
+
+            <div style="border-top:1px solid #d1d5db; padding-top:1rem; margin-top:1.5rem;">
+                <p style="font-size:0.85rem; color:#4b5563; margin-bottom:0.75rem;">
+                    Bon pour accord sur les emplacements des unités intérieures, du groupe extérieur et le passage des liaisons frigorifiques en vue de l'établissement du devis :
+                </p>
+                <div class="sig-wrapper no-print">
+                    <canvas id="sigCanvas"></canvas>
+                </div>
+                <div id="sigPrintImg" style="margin-top:0.5rem;">
+                    ${d.signatureData ? `<img src="${d.signatureData}" style="max-height:120px; border:1px solid #e5e7eb;">` : ''}
+                </div>
+                <div class="no-print" style="margin-top:0.5rem; display:flex; gap:0.5rem;">
+                    <button class="btn btn-outline" onclick="clearSignature()">Effacer la signature</button>
+                </div>
+            </div>
+        `;
+        initSignaturePad();
+    }
+
+    function initSignaturePad() {
+        const canvas = document.getElementById('sigCanvas');
+        if (!canvas) return;
+        const d = getCurrent();
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 600;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#111315';
+
+        if (d.signatureData) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0);
+            img.src = d.signatureData;
+        }
+
+        let drawing = false;
+        const getPos = (e) => {
+            const r = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - r.left, y: clientY - r.top };
+        };
+        const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+        const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+        const end = () => {
+            if (!drawing) return;
+            drawing = false;
+            d.signatureData = canvas.toDataURL();
+            saveAll();
+            document.getElementById('sigPrintImg').innerHTML = `<img src="${d.signatureData}" style="max-height:120px;">`;
+        };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, {passive:false});
+        canvas.addEventListener('touchmove', move, {passive:false});
+        canvas.addEventListener('touchend', end);
+    }
+
+    function clearSignature() {
+        const d = getCurrent();
+        d.signatureData = null;
+        saveAll();
+        renderClientReport();
+    }
+
+    // Rapport Commande Matériel
+    function buildOrderSummary() {
+        const d = getCurrent();
+        const tubesByDiam = {};
+        let pompes = 0;
+        let goulotteMetres = 0;
+
+        d.indoorUnits.forEach(u => {
+            const len = parseFloat(u.longueurLiaison) || 0;
+            const lenMarge = Math.ceil(len * 1.1); // +10% sécurité
+            tubesByDiam[u.diametreFrigo] = (tubesByDiam[u.diametreFrigo] || 0) + lenMarge;
+            goulotteMetres += lenMarge;
+            if (u.condensats.includes('Pompe')) pompes++;
+        });
+
+        return { d, tubesByDiam, pompes, goulotteMetres };
+    }
+
+    function renderOrderReport() {
+        const { d, tubesByDiam, pompes, goulotteMetres } = buildOrderSummary();
+        const tubeLines = Object.entries(tubesByDiam).map(([diam, m]) =>
+            `<li>Couronne cuivre isolé bitube <strong>${diam}</strong> : <strong>${m} ml</strong> (marge 10% incluse)</li>`
+        ).join('');
+
+        const tgbtPhotosHtml = (d.tgbtPhotos || []).map(src =>
+            `<img src="${src}" style="width:160px; height:160px; object-fit:cover; border-radius:6px; border:1px solid #ccc; margin-right:8px;">`
+        ).join('');
+
+        document.getElementById('orderReportContent').innerHTML = `
+            <div style="display:flex; justify-content:space-between; border-bottom:3px solid #F7B500; padding-bottom:1rem; margin-bottom:1.5rem;">
+                <div>
+                    <h2 style="color:#141619;">BON DE PRÉPARATION & COMMANDE MATÉRIEL</h2>
+                    <p style="color:#6b7280;">Chantier : <strong>${d.clientNom || 'Client'}</strong> (${d.clientAdresse || ''})</p>
+                </div>
+                <span class="badge badge-yellow" style="height:fit-content;">USAGE INTERNE VAL'AIR</span>
+            </div>
+
+            <h3>1. Machines à commander</h3>
+            <table class="report-table">
+                <thead><tr><th>Qté</th><th>Désignation</th><th>Puissance / Config</th><th>Détails pose</th></tr></thead>
+                <tbody>
+                    ${d.outdoorUnits.map((ou, i) => `<tr><td>1</td><td>Groupe Extérieur #${i+1}</td><td><strong>${ou.config}</strong></td><td>${ou.emplacement} (${ou.hauteurPose})</td></tr>`).join('')}
+                    ${d.indoorUnits.map((iu, i) => `<tr><td>1</td><td>Unité Intérieure #${i+1} (${iu.piece})</td><td><strong>${iu.typeUnite} ${iu.puissanceChoisie}</strong></td><td>Liaison ${iu.longueurLiaison}m | ${iu.condensats}</td></tr>`).join('')}
+                </tbody>
+            </table>
+
+            <h3>2. Accessoires Frigo, Pose & Électricité</h3>
+            <ul style="margin:0.75rem 0 1.5rem 1.25rem; line-height:1.8;">
+                ${tubeLines}
+                <li>Goulotte PVC 80x60 + coudes/angles : <strong>${Math.ceil(goulotteMetres / 2)} barres de 2m</strong> (~${goulotteMetres} ml)</li>
+                <li>Câble liaison inter-unités 4G1.5 mm² : <strong>${goulotteMetres + 5} ml</strong></li>
+                <li>Supports extérieurs : <strong>${d.outdoorUnits.map(o => o.support).join(' + ')}</strong></li>
+                ${pompes > 0 ? `<li>Pompes de relevage condensats : <strong>${pompes} unité(s)</strong></li>` : ''}
+                <li>Protection TGBT : <strong>1x Disjoncteur ${d.tgbtDisjoncteur}</strong> + Câble alim R2V 3G2.5/6 : <strong>${parseInt(d.tgbtLongueurCable||10) + 3} ml</strong></li>
+                ${d.tgbtDiff.includes('Non') ? '<li><strong>À PRÉVOIR :</strong> Interrupteur différentiel 30mA Type A/AC</li>' : ''}
+                ${d.tgbtPlace.includes('Non') ? '<li><strong>À PRÉVOIR :</strong> Coffret électrique divisionnaire étanche/saillie</li>' : ''}
+            </ul>
+
+            <h3>3. État TGBT & Conformités relevées</h3>
+            <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+                Terre OK : <strong>${d.confTerre ? 'OUI' : 'NON'}</strong> |
+                Section arrivée OK : <strong>${d.confSection ? 'OUI' : 'NON'}</strong> |
+                Accord Copro/Mairie : <strong>${d.confCopro ? 'OUI' : 'À vérifier'}</strong> |
+                Risque Amiante écarté : <strong>${d.confAmiante ? 'OUI' : 'NON'}</strong>
+            </p>
+            <div>${tgbtPhotosHtml || '<em>Aucune photo TGBT jointe</em>'}</div>
+        `;
+    }
+
+    function copyOrderToClipboard() {
+        const { d, tubesByDiam, pompes, goulotteMetres } = buildOrderSummary();
+        let txt = `COMMANDE MATÉRIEL VAL'AIR — Chantier ${d.clientNom || 'Client'}\n`;
+        txt += `----------------------------------------\n`;
+        d.outdoorUnits.forEach((ou, i) => txt += `- 1x Groupe Extérieur ${ou.config} (${ou.support})\n`);
+        d.indoorUnits.forEach((iu, i) => txt += `- 1x Unité Intérieure ${iu.typeUnite} ${iu.puissanceChoisie} [${iu.piece}]\n`);
+        Object.entries(tubesByDiam).forEach(([diam, m]) => txt += `- ${m} ml tube cuivre isolé ${diam}\n`);
+        txt += `- ${Math.ceil(goulotteMetres/2)} barres goulotte 2m + ${goulotteMetres+5} ml câble 4G1.5\n`;
+        if (pompes > 0) txt += `- ${pompes}x Pompe de relevage condensats\n`;
+        txt += `- 1x Disjoncteur ${d.tgbtDisjoncteur} + ${parseInt(d.tgbtLongueurCable||10)+3} ml câble alim\n`;
+        navigator.clipboard.writeText(txt).then(() => alert('Liste matériel copiée dans le presse-papiers !'));
+    }
+
+    // Export / Import JSON
+    function exportJSON() {
+        const blob = new Blob([JSON.stringify(dossiers, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `valair_releves_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    function importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported) && imported.length) {
+                    dossiers = imported;
+                    currentId = dossiers[0].id;
+                    saveAll();
+                    refreshDossierSelect();
+                    renderForm();
+                    alert('Sauvegarde importée avec succès !');
+                }
+            } catch (err) {
+                alert('Fichier JSON invalide.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    init();
+</script>
+</body>
+</html>
